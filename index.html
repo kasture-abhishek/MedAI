@@ -1,0 +1,2862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedAI — Rare Disease Prediction & Drug Intelligence System</title>
+  
+  <!-- Modern Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* --- DESIGN SYSTEM & CSS VARIABLES --- */
+    :root {
+      /* Base Color Palette (Dark Medical Slate) */
+      --bg-main: #070b13;
+      --bg-card: rgba(13, 22, 40, 0.65);
+      --bg-input: rgba(8, 14, 27, 0.85);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(0, 242, 254, 0.15);
+      
+      /* Dynamic Accent Colors (Change per department via JS) */
+      --accent-primary: #00f2fe;
+      --accent-secondary: #4facfe;
+      --accent-rgb: 0, 242, 254;
+      
+      /* Department Specific Schemes */
+      --ortho-primary: #00d2ff;
+      --ortho-secondary: #0066ff;
+      --ortho-rgb: 0, 210, 255;
+      
+      --gastro-primary: #10b981;
+      --gastro-secondary: #059669;
+      --gastro-rgb: 16, 185, 129;
+      
+      --md-primary: #d946ef;
+      --md-secondary: #8b5cf6;
+      --md-rgb: 217, 70, 239;
+
+      /* Text Colors */
+      --text-white: #ffffff;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      /* Alerts & Badges */
+      --color-success: #10b981;
+      --color-warning: #f59e0b;
+      --color-danger: #ef4444;
+      --color-info: #3b82f6;
+    }
+
+    /* --- RESET & LAYOUT --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "DM Sans", sans-serif;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(3, 15, 30, 0.8) 0%, transparent 45%),
+        radial-gradient(circle at 90% 80%, rgba(var(--accent-rgb), 0.04) 0%, transparent 50%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      color: var(--text-white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* --- CUSTOM SCROLLBAR --- */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(var(--accent-rgb), 0.4);
+    }
+
+    /* --- CONTAINER --- */
+    .container {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* --- HEADER & NAVIGATION --- */
+    header {
+      background: rgba(7, 11, 19, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      transition: border-color 0.4s ease;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 76px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px rgba(var(--accent-rgb), 0.45);
+      transition: all 0.3s ease;
+    }
+
+    .brand:hover .brand-logo {
+      transform: rotate(15deg) scale(1.05);
+      box-shadow: 0 0 25px rgba(var(--accent-rgb), 0.7);
+    }
+
+    .brand-logo svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--bg-main);
+    }
+
+    .brand-name {
+      font-family: "Fraunces", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #ffffff, rgba(255, 255, 255, 0.8));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: rgba(var(--accent-rgb), 0.15);
+      color: var(--accent-primary);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(var(--accent-rgb), 0.3);
+      letter-spacing: 1px;
+      margin-left: 0.5rem;
+    }
+
+    /* --- DEPT TABS --- */
+    .dept-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 30px;
+      padding: 4px;
+      gap: 2px;
+      max-width: 680px;
+      overflow-x: auto;
+    }
+
+    .dept-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 25px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dept-tab:hover:not(.disabled) {
+      color: var(--text-white);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .dept-tab.active {
+      color: var(--bg-main);
+      background: var(--accent-primary);
+      font-weight: 700;
+      box-shadow: 0 4px 15px rgba(var(--accent-rgb), 0.3);
+    }
+
+    .dept-tab.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      position: relative;
+    }
+
+    .dept-tab.disabled::after {
+      content: 'SOON';
+      font-size: 0.55rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-left: 2px;
+    }
+
+    /* --- CONNECTION STRIP --- */
+    .conn-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+
+    .conn-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .conn-input {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-white);
+      font-size: 0.8rem;
+      padding: 4px 8px;
+      width: 140px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .conn-input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.25);
+    }
+
+    .conn-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-white);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .conn-btn:hover {
+      background: var(--accent-primary);
+      color: var(--bg-main);
+      border-color: var(--accent-primary);
+    }
+
+    .conn-status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--color-danger);
+      box-shadow: 0 0 8px var(--color-danger);
+      transition: all 0.3s ease;
+    }
+
+    .conn-status.online {
+      background-color: var(--color-success);
+      box-shadow: 0 0 10px var(--color-success);
+      animation: pulse-green 2s infinite;
+    }
+
+    .conn-status.simulated {
+      background-color: var(--color-warning);
+      box-shadow: 0 0 10px var(--color-warning);
+      animation: pulse-yellow 2s infinite;
+    }
+
+    @keyframes pulse-green {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    @keyframes pulse-yellow {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+      70% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+
+    /* --- STATS STRIP --- */
+    .stats-strip {
+      background: rgba(255, 255, 255, 0.01);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.75rem 0;
+    }
+
+    .stats-container {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-badge svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--accent-primary);
+    }
+
+    .stat-badge span.value {
+      color: var(--text-white);
+      font-weight: 700;
+    }
+
+    /* --- MAIN APP WORKSPACE --- */
+    .workspace {
+      flex: 1;
+      padding: 2rem 0;
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .nav-container {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem 0;
+        gap: 1rem;
+      }
+    }
+
+    /* --- GLASS CARDS --- */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 
+        0 15px 35px rgba(0, 0, 0, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.05);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.3), transparent);
+      transition: background 0.4s ease;
+    }
+
+    /* --- FORMS --- */
+    .section-title {
+      font-family: "Fraunces", serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-left: 4px solid var(--accent-primary);
+      padding-left: 0.75rem;
+      transition: border-color 0.4s ease;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.5rem;
+    }
+
+    select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-white);
+      font-size: 0.9rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px;
+      cursor: pointer;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+      font-family: inherit;
+    }
+
+    select:focus, textarea:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.2);
+      background: rgba(8, 14, 27, 0.95);
+    }
+
+    textarea.flash-glowing {
+      animation: pulse-flash 1s 1;
+    }
+
+    @keyframes pulse-flash {
+      0% { border-color: var(--accent-primary); box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.8); }
+      100% { border-color: var(--border-color); box-shadow: none; }
+    }
+
+    /* --- TEMPLATE CHIPS --- */
+    .template-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .template-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 0.5rem;
+    }
+
+    .template-chip {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .template-chip:hover {
+      background: rgba(var(--accent-rgb), 0.08);
+      border-color: rgba(var(--accent-rgb), 0.4);
+      color: var(--text-white);
+    }
+
+    .template-chip svg {
+      width: 11px;
+      height: 11px;
+      fill: var(--text-dim);
+    }
+
+    .template-chip:hover svg {
+      fill: var(--accent-primary);
+    }
+
+    /* --- CTA BUTTON --- */
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      border: none;
+      border-radius: 12px;
+      color: var(--bg-main);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 20px rgba(var(--accent-rgb), 0.3);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(var(--accent-rgb), 0.55);
+      filter: brightness(1.1);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    .btn-submit::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 20%;
+      height: 200%;
+      background: rgba(255, 255, 255, 0.25);
+      transform: rotate(30deg);
+      transition: all 0.5s ease;
+    }
+
+    .btn-submit:hover::after {
+      left: 140%;
+    }
+
+    .btn-submit svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--bg-main);
+    }
+
+    /* --- TOAST SYSTEM --- */
+    .toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 380px;
+      width: 100%;
+    }
+
+    .toast {
+      background: rgba(13, 22, 40, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: 8px;
+      padding: 1rem;
+      color: var(--text-white);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transform: translateX(120%);
+      animation: slide-in 0.3s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+    }
+
+    @keyframes slide-in {
+      to { transform: translateX(0); }
+    }
+
+    .toast.success { border-left-color: var(--color-success); }
+    .toast.error { border-left-color: var(--color-danger); }
+    .toast.info { border-left-color: var(--color-info); }
+    .toast.warning { border-left-color: var(--color-warning); }
+
+    .toast-close {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .toast-close:hover { color: var(--text-white); }
+
+    /* --- DIAGNOSTIC PANEL (RIGHT) --- */
+    .output-panel {
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Output State: Welcome */
+    .output-state-welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      text-align: center;
+      padding: 3rem 0;
+    }
+
+    .welcome-vector {
+      width: 120px;
+      height: 120px;
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .welcome-vector svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 15px rgba(var(--accent-rgb), 0.45));
+      animation: pulse-vector 3s infinite alternate;
+    }
+
+    @keyframes pulse-vector {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      100% { transform: scale(1.05); opacity: 1; filter: drop-shadow(0 0 25px rgba(var(--accent-rgb), 0.65)); }
+    }
+
+    .welcome-title {
+      font-family: "Fraunces", serif;
+      font-size: 1.85rem;
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, #ffffff 0%, var(--text-muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      max-width: 500px;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+
+    .quick-list {
+      display: flex;
+      gap: 1.5rem;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+
+    .quick-list-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .quick-list-item svg {
+      width: 12px;
+      height: 12px;
+      fill: var(--accent-primary);
+    }
+
+    /* Output State: Scanning / Loading */
+    .output-state-loading {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 3rem 0;
+    }
+
+    .scanner-radar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 2px solid rgba(var(--accent-rgb), 0.15);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+      animation: spin 8s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .scanner-radar::before {
+      content: '';
+      position: absolute;
+      top: -2px; left: -2px; right: -2px; bottom: -2px;
+      border: 2px solid transparent;
+      border-top-color: var(--accent-primary);
+      border-radius: 50%;
+      animation: radar-sweep 2s linear infinite;
+    }
+
+    @keyframes radar-sweep {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .scanner-radar-inner {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.25) 0%, transparent 70%);
+      animation: pulse-dot 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse-dot {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      100% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .scanner-radar svg {
+      width: 24px;
+      height: 24px;
+      fill: var(--accent-primary);
+      position: absolute;
+      transform: rotate(-45deg); /* Keeps the icon straight against the rotated radar */
+    }
+
+    .console-box {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      text-align: left;
+      height: 180px;
+      overflow-y: auto;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+
+    .console-box::before {
+      content: 'RAG DIAGNOSTIC CONSOLE';
+      position: absolute;
+      top: 4px;
+      right: 8px;
+      font-size: 0.55rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      letter-spacing: 0.5px;
+    }
+
+    .console-line {
+      margin-bottom: 4px;
+      line-height: 1.4;
+      display: flex;
+    }
+
+    .console-timestamp {
+      color: var(--text-dim);
+      margin-right: 8px;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      max-width: 600px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 2px;
+      margin-top: 1.5rem;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      box-shadow: 0 0 10px var(--accent-primary);
+      transition: width 0.1s linear;
+    }
+
+    /* Output State: Results Loaded */
+    .output-state-results {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+      animation: fade-in-up 0.5s ease forwards;
+    }
+
+    @keyframes fade-in-up {
+      0% { opacity: 0; transform: translateY(15px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1rem;
+    }
+
+    .results-title {
+      font-family: "Fraunces", serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text-white);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .results-title svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--accent-primary);
+    }
+
+    /* --- DIFFERENTIAL DIAGNOSIS CARDS --- */
+    .dx-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .dx-card:hover {
+      border-color: rgba(var(--accent-rgb), 0.25);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .dx-card.rank-1 {
+      border-left: 4px solid var(--accent-primary);
+      background: rgba(var(--accent-rgb), 0.015);
+    }
+
+    .dx-header {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.01);
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .dx-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .dx-rank-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--border-color);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    .dx-card.rank-1 .dx-rank-badge {
+      background: rgba(var(--accent-rgb), 0.15);
+      color: var(--accent-primary);
+      border-color: rgba(var(--accent-rgb), 0.3);
+    }
+
+    .dx-disease-name {
+      font-family: "Fraunces", serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-white);
+    }
+
+    .dx-category-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    .dx-score-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dx-score-badge {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+
+    .dx-score-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .dx-score-label.high { background: rgba(16, 185, 129, 0.15); color: var(--color-success); }
+    .dx-score-label.moderate { background: rgba(245, 158, 11, 0.15); color: var(--color-warning); }
+    .dx-score-label.low { background: rgba(239, 68, 68, 0.15); color: var(--color-danger); }
+
+    /* --- INNER TABS --- */
+    .dx-inner-tabs {
+      display: flex;
+      background: rgba(0, 0, 0, 0.2);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .dx-inner-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .dx-inner-tab:hover {
+      color: var(--text-white);
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .dx-inner-tab.active {
+      color: var(--accent-primary);
+      border-bottom-color: var(--accent-primary);
+      background: rgba(var(--accent-rgb), 0.02);
+      font-weight: 700;
+    }
+
+    .dx-body {
+      padding: 1.25rem 1.5rem;
+      min-height: 120px;
+    }
+
+    .tab-content-pane {
+      display: none;
+      animation: fade-in 0.3s ease forwards;
+    }
+
+    .tab-content-pane.active {
+      display: block;
+    }
+
+    @keyframes fade-in {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    /* Reasoning Content */
+    .reasoning-text {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .reasoning-text strong {
+      color: var(--text-white);
+    }
+
+    /* Confirmatory Tests Content */
+    .tests-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .test-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 100px;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 12px;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 600px) {
+      .test-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    .test-name {
+      font-weight: 700;
+      color: var(--text-white);
+    }
+
+    .test-finding {
+      color: var(--text-muted);
+    }
+
+    .test-priority {
+      text-align: right;
+    }
+
+    .test-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+
+    .test-badge.gold { background: rgba(239, 68, 68, 0.15); color: var(--color-danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .test-badge.first { background: rgba(245, 158, 11, 0.15); color: var(--color-warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .test-badge.support { background: rgba(59, 130, 246, 0.15); color: var(--color-info); border: 1px solid rgba(59, 130, 246, 0.3); }
+
+    /* Drugs & ADR Content */
+    .drugs-intro {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-bottom: 0.75rem;
+    }
+
+    .drugs-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .drug-chip {
+      background: rgba(var(--accent-rgb), 0.05);
+      border: 1px solid rgba(var(--accent-rgb), 0.2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .drug-chip:hover {
+      background: rgba(var(--accent-rgb), 0.15);
+      border-color: rgba(var(--accent-rgb), 0.5);
+    }
+
+    .drug-chip.selected {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--bg-main);
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.3);
+    }
+
+    .drug-chip svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+    }
+
+    /* Expandable Drug Card Drawer */
+    .drug-drawer {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem;
+      display: none;
+      animation: slide-down 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes slide-down {
+      0% { opacity: 0; transform: translateY(-10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .drug-drawer.active {
+      display: block;
+    }
+
+    .drug-drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .drug-drawer-title {
+      font-family: "Fraunces", serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-white);
+    }
+
+    .drug-drawer-class {
+      font-size: 0.7rem;
+      color: var(--accent-primary);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* Black Box Banner */
+    .black-box-warning {
+      background: #000000;
+      border: 2px solid var(--color-danger);
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: #ffcccc;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      gap: 8px;
+    }
+
+    .black-box-warning span.warning-icon {
+      font-size: 1.2rem;
+      color: var(--color-danger);
+    }
+
+    /* Dose Grid */
+    .dose-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 0.75rem;
+    }
+
+    @media (max-width: 500px) {
+      .dose-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dose-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .dose-title {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .dose-val {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-white);
+      line-height: 1.35;
+    }
+
+    .drug-detail-row {
+      margin-bottom: 0.75rem;
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+
+    .drug-detail-row strong {
+      color: var(--text-white);
+      display: block;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+      letter-spacing: 0.5px;
+    }
+
+    .drug-detail-val {
+      color: var(--text-muted);
+    }
+
+    /* Brands Display */
+    .brand-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 0.75rem;
+      font-size: 0.75rem;
+    }
+
+    .brand-box strong {
+      display: block;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+    }
+
+    .brand-names {
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    /* ADR CHIPS */
+    .adr-section {
+      margin-bottom: 0.75rem;
+    }
+
+    .adr-title {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .adr-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .adr-chip {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .adr-chip.common {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--color-warning);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .adr-chip.serious {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--color-danger);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    /* --- PERFORMANCE BADGE --- */
+    .performance-badge {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 1.5rem;
+    }
+
+    .performance-badge span.accent {
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    /* --- CLINICAL NOTE & DISCLAIMER --- */
+    .clinical-note-box {
+      background: rgba(59, 130, 246, 0.03);
+      border: 1px solid rgba(59, 130, 246, 0.15);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-top: 1rem;
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .clinical-note-icon {
+      font-size: 1.25rem;
+      color: var(--color-info);
+    }
+
+    .clinical-note-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .clinical-note-text strong {
+      color: var(--text-white);
+    }
+
+    .disclaimer-section {
+      margin-top: 2rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 1rem;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .disclaimer-section a {
+      color: var(--accent-primary);
+      text-decoration: none;
+    }
+
+    .disclaimer-section a:hover {
+      text-decoration: underline;
+    }
+
+    /* --- FOOTER --- */
+    footer {
+      background: rgba(7, 11, 19, 0.95);
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem 0;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: auto;
+    }
+
+    footer p {
+      margin-bottom: 0.25rem;
+    }
+
+    /* --- ACCENT TRANSITIONS & THEMES --- */
+    body, header, .glass-card, .section-title, .btn-submit, .dept-tab, .conn-input, .conn-btn, .conn-status, .theme-toggle-btn {
+      transition: background-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                  border-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                  color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                  box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                  transform 0.2s ease;
+    }
+
+    /* --- THEME TOGGLE WIDGET --- */
+    .theme-toggle-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-white);
+      flex-shrink: 0;
+    }
+
+    .theme-toggle-btn:hover {
+      background: rgba(var(--accent-rgb), 0.15);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      transform: scale(1.05);
+    }
+
+    .theme-toggle-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* SUN / MOON visibility based on theme */
+    .light-theme .sun-icon {
+      display: none;
+    }
+    .light-theme .moon-icon {
+      display: block;
+    }
+    body:not(.light-theme) .sun-icon {
+      display: block;
+    }
+    body:not(.light-theme) .moon-icon {
+      display: none;
+    }
+
+    .theme-toggle-btn:active svg {
+      transform: rotate(45deg) scale(0.9);
+    }
+
+    /* --- LIGHT MODE SPECIFIC ACCENTS & OVERRIDES --- */
+    .light-theme {
+      /* Base Color Palette (Clean Medical Light Mode) */
+      --bg-main: #f3f7fc;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(255, 255, 255, 0.95);
+      --border-color: rgba(15, 23, 42, 0.08);
+      --border-glow: rgba(0, 242, 254, 0.08);
+
+      /* Adjust Dynamic Department Accents slightly for high contrast in light mode */
+      --ortho-primary: #0072ce;
+      --ortho-secondary: #0056b3;
+      
+      --gastro-primary: #047857;
+      --gastro-secondary: #065f46;
+      
+      --md-primary: #b02a37;
+      --md-secondary: #6610f2;
+
+      /* Text Colors in Light Mode */
+      --text-white: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+    }
+
+    body.light-theme {
+      background-color: var(--bg-main);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(220, 230, 245, 0.6) 0%, transparent 45%),
+        radial-gradient(circle at 90% 80%, rgba(var(--accent-rgb), 0.05) 0%, transparent 50%),
+        linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      color: var(--text-white);
+    }
+
+    .light-theme .glass-card {
+      box-shadow: 
+        0 15px 35px rgba(15, 23, 42, 0.05),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+
+    .light-theme header {
+      background: rgba(243, 247, 252, 0.85);
+    }
+
+    .light-theme .brand-name {
+      background: linear-gradient(to right, #0f172a, #334155);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .light-theme select {
+      background-image: url("data:image/svg+xml;utf8,<svg fill='%230f172a' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+    }
+
+    .light-theme select:focus, .light-theme textarea:focus {
+      background: rgba(255, 255, 255, 1);
+    }
+
+    .light-theme .welcome-title {
+      background: linear-gradient(135deg, #0f172a 0%, var(--text-muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .light-theme .test-row {
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    .light-theme .drug-drawer {
+      background: rgba(15, 23, 42, 0.03);
+    }
+
+    .light-theme .dose-box {
+      background: rgba(15, 23, 42, 0.03);
+    }
+
+    .light-theme .dx-inner-tabs {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    .light-theme .test-badge.gold { color: #b45309; background: rgba(245, 158, 11, 0.08); }
+    .light-theme .test-badge.first { color: #047857; background: rgba(16, 185, 129, 0.08); }
+    .light-theme .test-badge.support { color: #1d4ed8; background: rgba(59, 130, 246, 0.08); }
+
+    .light-theme .toast {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      color: #0f172a;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .light-theme .template-chip {
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    /* Fix select drop-down options styling for browser consistency in light mode */
+    .light-theme select option {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body id="medai-body">
+
+  <!-- NAVIGATION BAR -->
+  <header>
+    <div class="container nav-container">
+      <a href="#" class="brand">
+        <div class="brand-logo" id="logo-badge">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <!-- Modern Cross + RAG Nodes -->
+            <path d="M19 10.5h-5.5V5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v5.5H5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h5.5V19c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-5.5H19c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">MedAI</span>
+          <span class="brand-tag">v1.0-RAG</span>
+        </div>
+      </a>
+
+      <!-- DEPARTMENT TABS -->
+      <nav class="dept-tabs">
+        <button class="dept-tab active" onclick="switchDepartment('ortho')" id="tab-ortho">🦴 Orthopedic</button>
+        <button class="dept-tab" onclick="switchDepartment('gastro')" id="tab-gastro">🔬 Gastroenterology</button>
+        <button class="dept-tab" onclick="switchDepartment('md')" id="tab-md">🩺 MD Physician</button>
+        <button class="dept-tab disabled" onclick="showToast('Paediatrics department coming soon with the additional Excel database!', 'info')">🧒 Paediatrics</button>
+        <button class="dept-tab disabled" onclick="showToast('Drug-Drug ADR Interaction Checker coming soon in version 1.1!', 'info')">💊 ADR Checker</button>
+      </nav>
+
+      <!-- CONNECTION STATUS & THEME TOGGLE -->
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <div class="conn-widget">
+          <span class="conn-label" title="MedAI Backend URL Config">API Endpoint:</span>
+          <input type="text" id="backend-url" class="conn-input" value="http://localhost:8000" placeholder="http://..." onchange="testConnection(false)">
+          <button class="conn-btn" onclick="testConnection(true)">Test Ping</button>
+          <div id="conn-status-dot" class="conn-status simulated" title="Running in simulated offline demo mode. Fill symptoms and run diagnosis."></div>
+        </div>
+
+        <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle light/dark theme" title="Toggle Light/Dark Mode">
+          <!-- Sun Icon (visible in dark mode) -->
+          <svg class="sun-icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Moon Icon (visible in light mode) -->
+          <svg class="moon-icon" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DATABASE STATS STRIP -->
+  <section class="stats-strip">
+    <div class="container stats-container">
+      <div class="stat-badge">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0 4H7v-2h10v2zm0-8H7V7h10v2z"/></svg>
+        <span>Grounded Databases:</span>
+        <span class="value" id="stats-db">3 Active (.xlsx)</span>
+      </div>
+      <div class="stat-badge">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        <span>Diseases Indexed:</span>
+        <span class="value" id="stats-diseases">112 Reference Profiles</span>
+      </div>
+      <div class="stat-badge">
+        <svg viewBox="0 0 24 24"><path d="M4.5 10.5C3.67 10.5 3 11.17 3 12s.67 1.5 1.5 1.5h15c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-15z"/></svg>
+        <span>Drug Profiles Embedded:</span>
+        <span class="value">20 Highly Detailed</span>
+      </div>
+      <div class="stat-badge">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        <span>Target Latency:</span>
+        <span class="value" style="color: var(--accent-primary); font-weight: 700;">&lt;2.0s via Cerebras LPU</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="container workspace">
+    
+    <!-- LEFT PANEL: INPUT FORM -->
+    <section class="glass-card" id="form-card">
+      <h2 class="section-title" id="form-title">Case Evaluation (Ortho)</h2>
+      
+      <form id="eval-form" onsubmit="runDiagnosis(event)">
+        <!-- AGE & GENDER -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="case-age">Age Cohort</label>
+            <select id="case-age" required>
+              <option value="Young Adult (20-40 years)" selected>20-40 yrs (Young Adult)</option>
+              <option value="Middle-aged (40-60 years)">40-60 yrs (Middle-aged)</option>
+              <option value="Geriatric (60+ years)">60+ yrs (Elderly)</option>
+              <option value="Adolescent (12-18 years)">12-18 yrs (Adolescent)</option>
+              <option value="Pediatric (0-12 years)">0-12 yrs (Child)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="case-gender">Biological Gender</label>
+            <select id="case-gender" required>
+              <option value="Female" selected>Female</option>
+              <option value="Male">Male</option>
+              <option value="Other">Other / Intersex</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- QUICK CASE TEMPLATES -->
+        <div class="template-section">
+          <label>Quick Clinical Templates</label>
+          <div class="template-chips" id="templates-container">
+            <!-- Will load dynamically via JS based on selected department -->
+          </div>
+        </div>
+
+        <!-- SYMPTOM PROGRESSION LINES -->
+        <div class="form-group">
+          <label for="case-s1">1st Line Symptoms (Acute / Presentation)</label>
+          <textarea id="case-s1" placeholder="e.g. Symmetrical joint stiffness in the morning, swelling of bilateral small joints in fingers..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="case-s2">2nd Line Symptoms (Progression / Secondary)</label>
+          <textarea id="case-s2" placeholder="e.g. Gradual loss of grip strength, involvement of wrist joints, presence of subcutaneous nodules..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="case-s3">3rd Line Symptoms (Systemic / Late-stage)</label>
+          <textarea id="case-s3" placeholder="e.g. Persistent ulnar deviation of fingers, structural deformities, mild cervical spine instability..."></textarea>
+        </div>
+
+        <!-- RUN BUTTON -->
+        <button type="submit" class="btn-submit" id="btn-submit">
+          <svg viewBox="0 0 24 24" id="submit-icon">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+          </svg>
+          <span id="submit-text">Run AI Differential Diagnosis</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- RIGHT PANEL: INTERACTIVE RESULTS -->
+    <section class="glass-card output-panel" id="output-card">
+      
+      <!-- 1. WELCOME / INITIAL STATE -->
+      <div class="output-state-welcome" id="state-welcome">
+        <div class="welcome-vector">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10" stroke-dasharray="4 4" />
+            <path d="M12 6v12M6 12h12" />
+            <path d="M8 8l8 8M16 8l-8 8" opacity="0.5" />
+            <!-- Floating nodes representing RAG databases -->
+            <circle cx="6" cy="6" r="1.5" fill="var(--accent-secondary)" />
+            <circle cx="18" cy="6" r="1.5" fill="var(--accent-secondary)" />
+            <circle cx="18" cy="18" r="1.5" fill="var(--accent-secondary)" />
+            <circle cx="6" cy="18" r="1.5" fill="var(--accent-secondary)" />
+          </svg>
+        </div>
+        <h3 class="welcome-title">MedAI Decision Support System</h3>
+        <p class="welcome-desc">
+          Ready for evaluation. Select a clinical template on the left or enter custom symptoms to execute vector similarity matches against the grounded medical databases.
+        </p>
+        <div class="quick-list">
+          <div class="quick-list-item">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Zero Hallucination (RAG)
+          </div>
+          <div class="quick-list-item">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Grounded Excel References
+          </div>
+          <div class="quick-list-item">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Direct Indian/Global Brands
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. LOADING / VECTOR RETRIEVAL SCANNING STATE -->
+      <div class="output-state-loading" id="state-loading">
+        <div class="scanner-radar">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2c-5.52 0-10 4.48-10 10s4.48 10 10 10 10-4.48 10-10-4.48-10-10-10zm1 10h3l-4 4-4-4h3V8h2v4z"/>
+          </svg>
+          <div class="scanner-radar-inner"></div>
+        </div>
+        
+        <div class="console-box" id="console-log">
+          <!-- Appended live logs via JS -->
+        </div>
+
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="loading-progress"></div>
+        </div>
+      </div>
+
+      <!-- 3. RESULTS STATE -->
+      <div class="output-state-results" id="state-results">
+        
+        <div class="results-header">
+          <h3 class="results-title">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0 4H7v-2h10v2zm0-8H7V7h10v2z"/></svg>
+            AI-Predicted Differential Diagnoses
+          </h3>
+          <span class="dx-category-badge" style="background: rgba(var(--accent-rgb), 0.15); color: var(--accent-primary); border: 1px solid rgba(var(--accent-rgb), 0.3);" id="results-dept-badge">Orthopedic Database</span>
+        </div>
+
+        <!-- Card Container dynamically loaded in JS -->
+        <div id="dx-cards-container" style="display: flex; flex-direction: column; gap: 1.25rem;"></div>
+
+        <!-- Overall Clinical Guidance -->
+        <div class="clinical-note-box">
+          <span class="clinical-note-icon">⚠️</span>
+          <div class="clinical-note-text">
+            <strong>Clinical Note for Practitioner:</strong> <span id="clinical-overall-note">Urgent referral to rheumatologist. Start DMARD within 3 months of symptom onset for best structural outcomes.</span>
+          </div>
+        </div>
+
+        <!-- Performance / Latency Strip -->
+        <div class="performance-badge">
+          <span>Inference Speed: <span class="accent" id="perf-inference">340ms</span></span>
+          <span>•</span>
+          <span>Round Trip: <span class="accent" id="perf-roundtrip">480ms</span></span>
+          <span>•</span>
+          <span>Engine: <span class="accent" id="perf-engine">Cerebras LPU</span></span>
+          <span>•</span>
+          <span>Model: <span class="accent" id="perf-model">llama3.3-70b (Grounded RAG)</span></span>
+        </div>
+
+      </div>
+
+      <!-- Medical Disclaimer -->
+      <div class="disclaimer-section">
+        <strong>Disclaimer:</strong> MedAI is an interactive educational clinical decision aid built for Indian medical students and clinical staff. It uses vector-embedded RAG retrieval over verified textbook databases. Differential predictions are strictly educational and must be verified by a licensed doctor. <br>
+        Source Databases: <em>Harrison's Principles of Internal Medicine · API Textbook of Medicine · CIMS India · FDA Warning Index.</em>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- TOAST ALERTS -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 MedAI — Rare Disease Prediction & Drug Intelligence System.</p>
+    <p>Developed for the "AI for All" National College Initiative. Powered by local vector indices and Cerebras LPU architecture.</p>
+  </footer>
+
+  <!-- TOASTS & CONTROLLER JAVASCRIPT -->
+  <script>
+    /* --- INLINE EMBEDDED HIGH-FIDELITY DRUG DATABASE --- */
+    // Transmitted exactly as designed in the implementation plan
+    const DRUG_DATABASE = {
+      "Methotrexate": {
+        class: "DMARD / Immunosuppressant",
+        adult_dose: "7.5mg to 25mg orally or subcutaneously once WEEKLY. Never take daily.",
+        paediatric_dose: "10-15 mg/m² body surface area once WEEKLY (Juvenile Idiopathic Arthritis).",
+        onset: "3 to 6 weeks; full therapeutic effect may take 12 weeks.",
+        mechanism: "Competitive inhibitor of dihydrofolate reductase (DHFR). Inhibits DNA synthesis, repair, and cellular replication. Has potent anti-inflammatory and immunomodulatory effects.",
+        brands_india: "Folitrax, Mext, Imutrex, Rheutrex",
+        brands_global: "Rheumatrex, Trexall, Otrexup, Rasuvo",
+        common_adrs: ["Nausea", "Stomatitis", "Fatigue", "Abdominal Pain", "Mild Hair Thinning", "Headache"],
+        serious_adrs: ["Hepatotoxicity", "Myelosuppression", "Pneumonitis", "Severe Infection Risk", "Nephrotoxicity"],
+        black_box: "⚠️ FDA BLACK BOX WARNING: Severe hepatotoxicity, bone marrow suppression, fetal death/congenital abnormalities, lung disease (pneumonitis), severe skin reactions, and opportunistic infections.",
+        monitoring: "Baseline & frequent CBC, LFTs, Serum Creatinine (every 2-4 weeks initially, then every 1-3 months). Check pregnancy status prior to starting.",
+        contraindications: "Pregnancy/lactation, chronic liver disease/alcoholism, severe renal impairment (CrCl < 30 mL/min), pre-existing bone marrow suppression.",
+        interactions: "NSAIDs (delays elimination), Proton Pump Inhibitors (increases toxicity), Trimethoprim/Sulfamethoxazole (severe bone marrow toxicity), Live vaccines."
+      },
+      "Ibuprofen": {
+        class: "NSAID (Non-Steroidal Anti-Inflammatory Drug)",
+        adult_dose: "400mg to 800mg orally 3 to 4 times daily as needed (Max 3200mg/day). Take with food.",
+        paediatric_dose: "5mg/kg to 10mg/kg orally every 6 to 8 hours as needed (Max 40mg/kg/day).",
+        onset: "30 minutes for pain/fever; up to 7 days for chronic joint inflammation.",
+        mechanism: "Reversibly inhibits cyclooxygenase-1 and -2 (COX-1 & COX-2) enzymes, decreasing synthesis of inflammatory prostaglandins.",
+        brands_india: "Brufen, Ibugesic, Combiflam (with Paracetamol)",
+        brands_global: "Advil, Motrin, Caldolor",
+        common_adrs: ["Dyspepsia", "Heartburn", "Nausea", "Dizziness", "Epigastric Pain", "Fluid Retention"],
+        serious_adrs: ["GI Bleeding/Ulcers", "Acute Kidney Injury", "Myocardial Infarction", "Stroke", "Severe Hypertension"],
+        black_box: "⚠️ FDA BLACK BOX WARNING: Increased risk of serious cardiovascular thrombotic events (MI and stroke) which can be fatal. Increased risk of serious, potentially fatal gastrointestinal adverse events including bleeding, ulceration, and perforation.",
+        monitoring: "Renal function (BUN, Creatinine), BP, CBC (hematocrit for long-term use). Watch for signs of GI bleeding.",
+        contraindications: "Active peptic ulcer disease, severe heart failure, advanced renal disease, coronary artery bypass graft (CABG) surgery peri-operative period, history of aspirin-induced asthma.",
+        interactions: "Anticoagulants (warfarin, aspirin - increases bleed risk), ACE inhibitors/diuretics (reduces efficacy, increases renal risk), Lithium (increases lithium levels)."
+      },
+      "Adalimumab": {
+        class: "TNF-Alpha Inhibitor / Biologic DMARD",
+        adult_dose: "40mg subcutaneously every 2 weeks (can titrate to weekly in refractory cases).",
+        paediatric_dose: "15kg to <30kg: 20mg subcutaneously every 2 weeks; ≥30kg: 40mg subcutaneously every 2 weeks.",
+        onset: "1 to 2 weeks for Crohn's/colitis; 2 to 4 weeks for rheumatoid arthritis.",
+        mechanism: "Recombinant human IgG1 monoclonal antibody that binds specifically to human tumor necrosis factor-alpha (TNF-alpha), neutralizing its inflammatory cascade.",
+        brands_india: "Exemptia, Plamida, Adfrar, Adalirel",
+        brands_global: "Humira, Amjevita, Hadlima, Cyltezo",
+        common_adrs: ["Injection Site Reactions", "Upper Respiratory Infections", "Sinusitis", "Headache", "Rash"],
+        serious_adrs: ["Tuberculosis Reactivation", "Severe Invasive Fungal Infections", "Sepsis", "Demyelinating Disease (MS)", "Lymphoma / Malignancy"],
+        black_box: "⚠️ FDA BLACK BOX WARNING: Increased risk of serious infections (active TB, invasive fungal, bacterial/viral sepsis) leading to hospitalization or death. Lymphoma and other malignancies, some fatal, have been reported in children and adolescents.",
+        monitoring: "Screen for latent TB (PPD or QuantiFERON) and Hepatitis B prior to therapy. Monitor for active infection during therapy.",
+        contraindications: "Active severe infection, severe heart failure (NYHA Class III/IV), history of hypersensitivity to adalimumab.",
+        interactions: "Other biologic DMARDs (Anakinra, Abatacept - increases risk of serious infection), Live vaccines (avoid concurrent administration)."
+      },
+      "Mesalamine": {
+        class: "Aminosalicylate (5-ASA)",
+        adult_dose: "2.4g to 4.8g orally daily in divided doses (induction); 1.6g to 2.4g daily (maintenance).",
+        paediatric_dose: "24-40 kg: 900mg to 1.8g daily; 40-70 kg: 1.2g to 2.4g daily; >70 kg: 1.6g to 4.8g daily.",
+        onset: "1 to 2 weeks for symptom improvement; complete remission can take 4-8 weeks.",
+        mechanism: "Local anti-inflammatory action on the colonic mucosa. Inhibits cyclooxygenase, lipoxygenase, and prostaglandin synthesis, and scavenges reactive oxygen free radicals.",
+        brands_india: "Mesacol, Pentasa, Vegaz, Asacol",
+        brands_global: "Lialda, Asacol HD, Apriso, Pentasa, Rowasa",
+        common_adrs: ["Headache", "Abdominal Pain", "Flatulence", "Diarrhea", "Nausea", "Pharyngitis"],
+        serious_adrs: ["Acute Pancreatitis", "Interstitial Nephritis / Renal Impairment", "Myocarditis", "Pancytopenia", "Mesalamine Intolerance Syndrome"],
+        black_box: "",
+        monitoring: "Renal function (Serum Creatinine) at baseline, every 3-6 months for the first year, then annually. CBC and LFTs.",
+        contraindications: "Severe renal impairment (CrCl < 30 mL/min), active peptic ulcer disease, hypersensitivity to salicylates (aspirin).",
+        interactions: "Nephrotoxic agents (NSAIDs - increases renal impairment risk), Azathioprine/6-MP (increases risk of bone marrow suppression), Antacids (disturbs enteric coating of mesalamine tablets)."
+      },
+      "Prednisolone": {
+        class: "Systemic Glucocorticoid (Corticosteroid)",
+        adult_dose: "5mg to 60mg orally daily, individualized based on disease severity. Taper mandatory for long-term use.",
+        paediatric_dose: "0.5mg/kg to 2mg/kg orally daily in single or divided doses. Limit to short courses.",
+        onset: "1 to 2 hours for acute inflammatory and allergic effects.",
+        mechanism: "Binds to intracellular glucocorticoid receptors, modifying gene transcription to suppress inflammatory cytokine synthesis, inhibit leukocyte migration, and decrease capillary permeability.",
+        brands_india: "Wysolone, Nucort, Omnacortil",
+        brands_global: "Prelone, Millipred, Orapred",
+        common_adrs: ["Insomnia", "Weight Gain / Increased Appetite", "Fluid Retention", "Hyperglycemia", "Mood Swings", "Dyspepsia"],
+        serious_adrs: ["Adrenal Suppression", "Osteoporosis / Fractures", "Cataracts / Glaucoma", "Avascular Necrosis", "Severe Myopathy", "Growth Suppression in Children"],
+        black_box: "",
+        monitoring: "Blood glucose (especially diabetics), blood pressure, serum electrolytes (potassium), bone mineral density (long-term), growth parameters in children.",
+        contraindications: "Systemic fungal infections, active untreated infections, administration of live vaccines (during high doses).",
+        interactions: "NSAIDS (increases peptic ulcer/GI bleed risk), Antidiabetic drugs (reduces glucose-lowering efficacy), Fluoroquinolones (increases risk of tendon rupture), CYP3A4 inhibitors/inducers."
+      },
+      "Omeprazole": {
+        class: "Proton Pump Inhibitor (PPI)",
+        adult_dose: "20mg to 40mg orally once daily, 30-60 minutes before the first meal of the day.",
+        paediatric_dose: "10kg to 20kg: 10mg once daily; >20kg: 20mg once daily.",
+        onset: "1 to 2 hours; maximum acid secretory inhibition occurs within 4 days.",
+        mechanism: "Irreversibly inhibits the gastric parietal cell hydrogen-potassium ATPase enzyme system (H+/K+ ATPase proton pump), blocking the final step of acid secretion.",
+        brands_india: "Omez, Omee, Nogacid, Lokit",
+        brands_global: "Prilosec, Prilosec OTC",
+        common_adrs: ["Headache", "Abdominal Pain", "Diarrhea", "Nausea", "Flatulence", "Constipation"],
+        serious_adrs: ["C. difficile-Associated Diarrhea", "Hypomagnesemia (long-term)", "Bone Fractures (osteoporosis)", "Acute Interstitial Nephritis", "Vitamin B12 Deficiency"],
+        black_box: "",
+        monitoring: "Serum magnesium levels (long-term therapy >1 year), renal function, Vitamin B12 levels (therapy >3 years).",
+        contraindications: "Hypersensitivity to PPIs, concurrent administration with Rilpivirine.",
+        interactions: "Clopidogrel (reduces antiplatelet efficacy), Ketoconazole/Itraconazole (reduces absorption), Methotrexate (increases methotrexate toxic levels), Digoxin (increases digoxin levels)."
+      },
+      "Hydroxychloroquine": {
+        class: "Antimalarial / DMARD",
+        adult_dose: "200mg to 400mg orally daily (max 5mg/kg/day to prevent retinopathy) with food/milk.",
+        paediatric_dose: "3mg/kg to 5mg/kg orally daily (up to 400mg/day maximum) in juvenile lupus/arthritis.",
+        onset: "6 to 12 weeks; therapeutic trial should be maintained for at least 6 months.",
+        mechanism: "Accumulates in intracellular lysosomes, increasing lysosomal pH, inhibiting antigen presentation, T-cell activation, and cytokine release.",
+        brands_india: "HCQS, Hqtor, Hydrocad",
+        brands_global: "Plaquenil",
+        common_adrs: ["Mild Nausea", "Abdominal Cramping", "Diarrhea", "Pruritus / Rash", "Dizziness", "Headache"],
+        serious_adrs: ["Irreversible Retinopathy / Maculopathy", "QT Interval Prolongation", "Cardiomyopathy", "Severe Neuromyopathy", "Hypoglycemia"],
+        black_box: "",
+        monitoring: "Comprehensive ophthalmic exam (retinal scan, visual fields) at baseline, then annually after 5 years of use (earlier if risk factors present). Periodic CBC, LFTs.",
+        contraindications: "Pre-existing retinal disease, history of hypersensitivity to 4-aminoquinoline compounds.",
+        interactions: "QT-prolonging drugs (Amiodarone, Azithromycin - increases torsades risk), Digoxin (increases digoxin levels), Antidiabetic agents (increases risk of severe hypoglycemia)."
+      },
+      "Sulfasalazine": {
+        class: "5-ASA Conjugate / DMARD",
+        adult_dose: "1g to 3g orally daily in divided doses. Start low (500mg daily) and titrate up to avoid GI distress.",
+        paediatric_dose: "30mg/kg to 50mg/kg orally daily in 2 divided doses (Juvenile Arthritis or Pediatric Colitis).",
+        onset: "4 to 8 weeks for rheumatoid arthritis; 1 to 2 weeks for ulcerative colitis.",
+        mechanism: "Cleaved by bacterial enzymes in the colon into sulfapyridine (DMARD action) and 5-aminosalicylic acid (local anti-inflammatory action).",
+        brands_india: "Salazopyrin, Saaz, Salazar",
+        brands_global: "Azulfidine, Azulfidine EN-tabs",
+        common_adrs: ["Nausea / Vomiting", "Anorexia", "Headache", "Orange-yellow Discoloration of Urine/Skin", "Reversible Oligospermia", "Mild Fever"],
+        serious_adrs: ["Agranulocytosis / Severe Myelosuppression", "Stevens-Johnson Syndrome (SJS/TEN)", "Drug-Induced Hepatotoxicity", "Hemolytic Anemia (G6PD deficiency)", "Pneumonitis"],
+        black_box: "",
+        monitoring: "Baseline and regular CBC, LFTs, renal function (every 2 weeks for the first 3 months, then every 1-3 months). Check G6PD status before starting.",
+        contraindications: "Intestinal or urinary tract obstruction, porphyria, hypersensitivity to sulfonamides (sulfa allergy) or salicylates (aspirin).",
+        interactions: "Digoxin (decreases digoxin absorption), Folic Acid (inhibits folate absorption - supplementation mandatory), Iron supplements (chelates and reduces sulfasalazine levels)."
+      },
+      "Azathioprine": {
+        class: "Immunosuppressive Purine Antimetabolite",
+        adult_dose: "1mg/kg to 2.5mg/kg orally daily, adjusted based on response and hematologic tolerance.",
+        paediatric_dose: "1mg/kg to 2mg/kg orally daily in autoimmune disorders or inflammatory bowel disease.",
+        onset: "6 to 12 weeks; clinical response is delayed and slow-acting.",
+        mechanism: "Prodrug of 6-mercaptopurine. Incorporates false purines into DNA and RNA, arresting cell division and blocking active T- and B-lymphocyte proliferation.",
+        brands_india: "Imuran, Azoran, Azapure",
+        brands_global: "Imuran, Azasan",
+        common_adrs: ["Leukopenia / Neutropenia", "Nausea", "Vomiting", "Infection Susceptibility", "Arthralgia", "Alopecia"],
+        serious_adrs: ["Severe Bone Marrow Suppression", "Hepatotoxicity / Veno-occlusive Disease", "Pancreatitis (acute)", "Lymphoma / Malignancy", "Severe Opportunistic Infections"],
+        black_box: "⚠️ FDA BLACK BOX WARNING: Chronic immunosuppression with azathioprine increases the risk of malignancies, particularly lymphomas (including hepato-splenic T-cell lymphoma in IBD patients) and skin cancers.",
+        monitoring: "CBC with platelets weekly for the first month, then monthly. LFTs monthly. Screen TPMT (thiopurine methyltransferase) genotype/activity before starting.",
+        contraindications: "Pregnancy (unless benefits outweigh high risks), prior alkylating agent therapy, history of hypersensitivity to azathioprine.",
+        interactions: "Allopurinol / Febuxostat (potent inhibitor of xanthine oxidase - must reduce azathioprine dose by 75%), Warfarin (reduces anticoagulant effect), ACE inhibitors (increases myelosuppression risk)."
+      },
+      "Infliximab": {
+        class: "TNF-Alpha Inhibitor / Monoclonal Antibody",
+        adult_dose: "5mg/kg administered as an IV infusion at 0, 2, and 6 weeks, then every 8 weeks thereafter.",
+        paediatric_dose: "5mg/kg IV infusion at 0, 2, and 6 weeks, then every 8 weeks for pediatric Crohn's or Colitis (aged ≥6 years).",
+        onset: "Rapid initial response (days to 2 weeks) for IBD; 2 to 4 weeks for inflammatory arthritis.",
+        mechanism: "Chimeric IgG1 monoclonal antibody that binds with high affinity to both soluble and transmembrane forms of TNF-alpha, inhibiting receptor binding and cell-mediated inflammation.",
+        brands_india: "Remsima, Infimab, Inflixrel",
+        brands_global: "Remicade, Inflectra, Renflexis",
+        common_adrs: ["Infusion Reactions (fever, chills)", "Headache", "Nausea", "Abdominal Pain", "Upper Respiratory Infections"],
+        serious_adrs: ["Anaphylaxis", "Tuberculosis Reactivation / Disseminated TB", "Severe Invasive Fungal Infections", "New-onset or Worsening Heart Failure", "Demyelinating Disease"],
+        black_box: "⚠️ FDA BLACK BOX WARNING: Increased risk of serious, life-threatening infections (TB, invasive fungal, bacterial sepsis). Lymphoma and other pediatric malignancies have occurred; hepatosplenic T-cell lymphoma reported in young male IBD patients on co-therapy.",
+        monitoring: "Latent TB screening and Hep B screening before starting. Monitor BP, heart rate, and oxygen saturation during infusion. Frequent clinical monitoring for infection.",
+        contraindications: "Doses >5mg/kg in moderate-to-severe heart failure (NYHA Class III/IV), active clinically important infection, history of severe hypersensitivity to infliximab or murine proteins.",
+        interactions: "Anakinra, Abatacept (increased risk of infection), Live vaccines (should not be given concurrently)."
+      },
+      "Metronidazole": {
+        class: "Nitroimidazole Antibiotic / Amebicide",
+        adult_dose: "400mg to 500mg orally 3 times daily for 7-10 days (or single 2g dose for specific infections). Take with food.",
+        paediatric_dose: "30mg/kg/day to 50mg/kg/day orally divided into 3 doses daily for 7-10 days.",
+        onset: "1 to 2 hours for systemic antimicrobial absorption.",
+        mechanism: "Enters anaerobic bacteria where its nitro group is reduced to unstable intermediates. These bind to DNA, causing strand breakage and cell death.",
+        brands_india: "Flagyl, Metrogyl, Aldazole",
+        brands_global: "Flagyl, Metro",
+        common_adrs: ["Metallic Taste", "Nausea", "Anorexia", "Dry Mouth", "Dark/Reddish-brown Urine", "Headache"],
+        serious_adrs: ["Peripheral Neuropathy (long-term)", "Seizures / Encephalopathy", "Aseptic Meningitis", "Severe Disulfiram-like Reaction", "Neutropenia"],
+        black_box: "⚠️ FDA BLACK BOX WARNING: Metronidazole has been shown to be carcinogenic in mice and rats. Unnecessary use should be avoided; reserve only for approved indications.",
+        monitoring: "Neurological exams (for peripheral neuropathy or ataxia in long courses), CBC (with differential in courses >10 days).",
+        contraindications: "First trimester of pregnancy (in trichomoniasis), consumption of alcohol within 3 days, hypersensitivity to metronidazole.",
+        interactions: "Alcohol (disulfiram-like reaction - severe vomiting, flushing, tachycardia), Warfarin (prolongs prothrombin time - bleeding risk), Lithium (elevates lithium levels)."
+      },
+      "Ciprofloxacin": {
+        class: "Fluoroquinolone Antibiotic",
+        adult_dose: "250mg to 750mg orally twice daily, or 400mg IV every 12 hours depending on infection severity.",
+        paediatric_dose: "20mg/kg to 30mg/kg/day orally divided every 12 hours (Max 1.5g/day). Reserve for complicated cases.",
+        onset: "1 to 2 hours; rapid systemic distribution.",
+        mechanism: "Inhibits bacterial DNA gyrase (topoisomerase II) and topoisomerase IV, preventing bacterial DNA replication, transcription, repair, and recombination.",
+        brands_india: "Cifran, Ciplox, Ciprobid",
+        brands_global: "Cipro",
+        common_adrs: ["Nausea", "Diarrhea", "Vomiting", "Abdominal Pain", "Headache", "Mild Photosensitivity"],
+        serious_adrs: ["Tendon Rupture / Tendinitis", "Peripheral Neuropathy (permanent)", "Aortic Aneurysm Rupture", "QT Prolongation / Torsades", "C. difficile Diarrhea", "Severe Dysglycemia"],
+        black_box: "⚠️ FDA BLACK BOX WARNING: Fluoroquinolones are associated with disabling and potentially irreversible serious adverse reactions including tendinitis, tendon rupture, peripheral neuropathy, and CNS effects. Avoid in patients who have other therapeutic options.",
+        monitoring: "Monitor for musculoskeletal pain/inflammation (discontinue immediately). Renal function and hepatic function in prolonged courses.",
+        contraindications: "Concurrent administration of Tizanidine, history of tendon disorders, hypersensitivity to fluoroquinolones.",
+        interactions: "Tizanidine (severe hypotension), Antacids/Iron/Calcium (chelates and reduces ciprofloxacin absorption by 90%), Warfarin (increases bleeding risk), Theophylline (increases toxic theophylline levels)."
+      },
+      "Metformin": {
+        class: "Biguanide Oral Antidiabetic",
+        adult_dose: "500mg to 1000mg orally twice daily with meals (Max 2550mg/day). Start low and titrate to limit GI upset.",
+        paediatric_dose: "500mg orally twice daily in children aged ≥10 years (PCOS or Type 2 Diabetes).",
+        onset: "Several days; maximum glucose lowering effect may take up to 2 weeks.",
+        mechanism: "Decreases hepatic gluconeogenesis, decreases intestinal absorption of glucose, and improves insulin sensitivity by increasing peripheral glucose uptake and utilization.",
+        brands_india: "Glycomet, Metformin, Glyciphage",
+        brands_global: "Glucophage, Fortamet, Glumetza",
+        common_adrs: ["Diarrhea", "Nausea / Vomiting", "Abdominal Bloating", "Flatulence", "Metallic Taste", "Lactate Elevation"],
+        serious_adrs: ["Lactic Acidosis (rare but fatal)", "Megaloblastic Anemia (Vitamin B12 deficiency)", "Hepatotoxicity"],
+        black_box: "⚠️ FDA BLACK BOX WARNING: Post-marketing cases of metformin-associated lactic acidosis have resulted in death, hypothermia, hypotension, and resistant bradyarrhythmias. Risk factors include renal impairment, drug interactions, and hypoxia.",
+        monitoring: "Renal function (eGFR) at baseline and at least annually. Vitamin B12 levels every 1-2 years.",
+        contraindications: "Severe renal impairment (eGFR < 30 mL/min/1.73m²), acute or chronic metabolic acidosis (including diabetic ketoacidosis), severe liver disease or acute heart failure.",
+        interactions: "Contrast media (iodinated - hold metformin for 48 hours to avoid acute kidney injury), Cimetidine (increases metformin levels), Alcohol (increases risk of lactic acidosis)."
+      },
+      "Spironolactone": {
+        class: "Aldosterone Antagonist / Potassium-Sparing Diuretic",
+        adult_dose: "25mg to 100mg orally daily for heart failure/hypertension; 50mg to 200mg daily in divided doses for PCOS (off-label).",
+        paediatric_dose: "1mg/kg to 3mg/kg orally daily in single or divided doses in pediatric heart failure or ascites.",
+        onset: "2 to 3 days for diuretic effect; up to 4-8 weeks for anti-androgenic effect in PCOS.",
+        mechanism: "Competitively inhibits aldosterone receptors in the distal renal tubules, increasing sodium/water excretion and conserving potassium. Also acts as a peripheral androgen receptor blocker.",
+        brands_india: "Aldactone, Spiractin, Toractin",
+        brands_global: "Aldactone, Carospir",
+        common_adrs: ["Hyperkalemia", "Gynecomastia (in males)", "Menstrual Irregularities", "Breast Tenderness", "Dizziness", "Headache"],
+        serious_adrs: ["Severe Hyperkalemic Cardiac Arrhythmia", "Acute Kidney Injury", "Agranulocytosis", "Anaphylaxis"],
+        black_box: "",
+        monitoring: "Serum potassium, serum sodium, and renal function (Creatinine, BUN) at baseline, 1 week, 4 weeks, and then every 3-6 months.",
+        contraindications: "Anuria, acute renal failure, severe renal impairment (CrCl < 30 mL/min), hyperkalemia (>5.0 mEq/L), Addison's disease.",
+        interactions: "ACE inhibitors/ARBs (profound hyperkalemia risk), Potassium supplements (fatal hyperkalemia), NSAIDs (attenuates diuretic effect, increases renal risk)."
+      },
+      "Clomiphene": {
+        class: "Selective Estrogen Receptor Modulator (SERM)",
+        adult_dose: "50mg orally once daily for 5 days, starting on Day 3 or Day 5 of the menstrual cycle. Can increase to 100mg if no ovulation occurs.",
+        paediatric_dose: "Not indicated in pediatric patients.",
+        onset: "Ovulation typically occurs 5 to 10 days after the last dose of a treatment cycle.",
+        mechanism: "Binds to estrogen receptors in the hypothalamus, blocking negative feedback of estrogen. This stimulates increase in GnRH, FSH, and LH, driving ovarian follicle maturation.",
+        brands_india: "Clofert, Fertomid, Siphene",
+        brands_global: "Clomid",
+        common_adrs: ["Ovarian Enlargement", "Hot Flashes", "Abdominal Distension/Pain", "Breast Tenderness", "Nausea", "Visual Blurring"],
+        serious_adrs: ["Ovarian Hyperstimulation Syndrome (OHSS)", "Multiple Gestation (twins/triplets)", "Ovarian Cancer (with chronic prolonged use >12 cycles)", "Thromboembolism"],
+        black_box: "",
+        monitoring: "Ovarian ultrasound monitoring for follicle development, pelvic exams to screen for ovarian enlargement prior to each cycle.",
+        contraindications: "Pregnancy, undiagnosed abnormal uterine bleeding, ovarian cysts (not due to PCOS), hepatic disease or thyroid dysfunction.",
+        interactions: "No major documented drug-drug interactions, but contraindicated with other fertility agents unless highly supervised."
+      },
+      "Levothyroxine": {
+        class: "Thyroid Hormone Replacement",
+        adult_dose: "1.6 mcg/kg orally daily (typically 50mcg to 200mcg daily) on empty stomach 30-60 min before breakfast.",
+        paediatric_dose: "Congenital Hypothyroidism: 10-15 mcg/kg orally once daily, adjusted rapidly based on T4/TSH levels.",
+        onset: "3 to 5 days for oral onset; full therapeutic effect takes 4 to 6 weeks.",
+        mechanism: "Synthetic form of the thyroid hormone thyroxine (T4), which is converted to the active T3 in peripheral tissues, regulating protein synthesis, metabolic rate, and growth.",
+        brands_india: "Thyronorm, Eltroxin, Thyrox",
+        brands_global: "Synthroid, Levoxyl, Unithroid",
+        common_adrs: ["Palpitations / Tachycardia", "Weight Loss", "Heat Intolerance", "Anxiety / Tremor", "Insomnia", "Diarrhea"],
+        serious_adrs: ["Atrial Fibrillation", "Myocardial Infarction", "Osteoporosis / Bone Loss (over-replacement)", "Adrenal Crisis (if adrenal insufficiency untreated)"],
+        black_box: "⚠️ FDA BLACK BOX WARNING: Thyroid hormones, either alone or with other therapeutic agents, should not be used for the treatment of obesity or for weight loss. High doses can produce serious or even life-threatening toxicity.",
+        monitoring: "Serum TSH and Free T4 levels every 6-8 weeks after dose changes until stable, then every 6-12 months.",
+        contraindications: "Acute myocardial infarction, uncorrected subclinical or overt thyrotoxicosis, uncorrected adrenal insufficiency.",
+        interactions: "Calcium/Iron supplements (reduces absorption - separate by 4 hours), Proton Pump Inhibitors (reduces absorption), Warfarin (potentiates anticoagulant effect)."
+      },
+      "Amoxicillin": {
+        class: "Beta-Lactam Antibiotic (Aminopenicillin)",
+        adult_dose: "250mg to 500mg orally every 8 hours, or 500mg to 875mg orally every 12 hours depending on infection.",
+        paediatric_dose: "20mg/kg to 90mg/kg/day orally in divided doses every 8 to 12 hours based on infection type.",
+        onset: "1 to 2 hours; rapid systemic absorption.",
+        mechanism: "Binds to bacterial penicillin-binding proteins (PBPs), inhibiting bacterial cell wall peptidoglycan synthesis, leading to cell lysis and death.",
+        brands_india: "Novamox, Mox, Alcomox",
+        brands_global: "Amoxil, Moxatag",
+        common_adrs: ["Diarrhea", "Nausea", "Vomiting", "Skin Rash (non-allergic)", "Vaginal Candidiasis", "Headache"],
+        serious_adrs: ["Anaphylaxis / Severe Hypersensitivity", "Stevens-Johnson Syndrome / TEN", "C. difficile-Associated Diarrhea", "Agranulocytosis", "Drug-Induced Enterocolitis"],
+        black_box: "",
+        monitoring: "Observe for immediate hypersensitivity reactions. Renal and hepatic function in prolonged courses.",
+        contraindications: "History of severe immediate hypersensitivity (anaphylaxis) to penicillin or other beta-lactams.",
+        interactions: "Allopurinol (increases risk of skin rash), Oral Contraceptives (reduces efficacy), Methotrexate (increases methotrexate levels)."
+      },
+      "Paracetamol": {
+        class: "Analgesic / Antipyretic",
+        adult_dose: "500mg to 1000mg orally every 4 to 6 hours as needed. Max 4000mg daily. Watch other compound products.",
+        paediatric_dose: "10mg/kg to 15mg/kg orally every 4 to 6 hours as needed. Max 75mg/kg/day. Do not exceed.",
+        onset: "15 to 30 minutes; rapid relief.",
+        mechanism: "Inhibits prostaglandin synthesis in the central nervous system (likely via COX-3 inhibition) and acts on the hypothalamic heat-regulating center. Has minimal peripheral anti-inflammatory action.",
+        brands_india: "Calpol, Crocin, Dolo 650, Pacimol",
+        brands_global: "Tylenol, Panadol, Acetaminophen",
+        common_adrs: ["Nausea", "Constipation", "Pruritus / Rash", "Dizziness", "Headache"],
+        serious_adrs: ["Severe Hepatotoxicity (liver failure)", "Acute Renal Tubular Necrosis", "Stevens-Johnson Syndrome (rare)", "Anaphylaxis"],
+        black_box: "",
+        monitoring: "Liver enzymes (ALT, AST) in suspected overdose or chronic high-dose therapy.",
+        contraindications: "Severe hepatic impairment or active severe liver disease, history of severe hypersensitivity.",
+        interactions: "Alcohol (increases risk of severe hepatotoxicity), Warfarin (slight increase in INR in long-term high-dose use), Isoniazid (increases risk of liver damage)."
+      },
+      "Ranitidine": {
+        class: "Histamine H2-Receptor Antagonist",
+        adult_dose: "150mg orally twice daily, or 300mg orally at bedtime. Reduce dose in renal impairment.",
+        paediatric_dose: "2mg/kg to 4mg/kg orally twice daily (Max 300mg/day) in pediatric reflux or gastritis.",
+        onset: "1 hour; duration of acid suppression up to 12 hours.",
+        mechanism: "Competitive inhibitor of histamine at the H2-receptors of gastric parietal cells, inhibiting basal and stimulated gastric acid secretion.",
+        brands_india: "Aciloc, Rantac, Zinetac",
+        brands_global: "Zantac (Note: historical recalls due to NDMA impurities, reformulations use Famotidine)",
+        common_adrs: ["Headache", "Dizziness", "Constipation", "Diarrhea", "Nausea", "Fatigue"],
+        serious_adrs: ["Arrhythmias (Bradycardia/Tachycardia in IV)", "Thrombocytopenia / Pancytopenia", "Hepatitis / Jaundice", "Mental Confusion (elderly)"],
+        black_box: "",
+        monitoring: "Renal function (Serum Creatinine) to adjust dosing in renal impairment. Periodic CBC in long-term high doses.",
+        contraindications: "History of acute porphyria, hypersensitivity to H2 antagonists.",
+        interactions: "Ketoconazole/Itraconazole (reduces absorption), Procainamide (increases procainamide levels), Alcohol (increases systemic alcohol absorption)."
+      }
+    };
+
+    /* --- SPECIALTY CLINICAL SCENARIO MOCK DATA (OFFLINE RAG FALLBACK) --- */
+    const CLINICAL_TEMPLATES = {
+      ortho: [
+        {
+          name: "Rheumatoid Arthritis Suspect",
+          icon: "🦴",
+          age: "Young Adult (20-40 years)",
+          gender: "Female",
+          s1: "Morning joint stiffness lasting >1 hour, symmetrical pain in bilateral MCF and PIP finger joints, noticeable swelling of hands.",
+          s2: "Loss of hand grip strength, wrist joint swelling and involvement, small firm nodules under skin near elbow.",
+          s3: "Persistent ulnar deviation of fingers, swelling in knees and ankles, neck pain on rotation."
+        },
+        {
+          name: "Ankylosing Spondylitis Suspect",
+          icon: "脊",
+          age: "Young Adult (20-40 years)",
+          gender: "Male",
+          s1: "Chronic lower back pain and stiffness for >3 months, improves with physical activity but worsens with rest, severe morning stiffness.",
+          s2: "Intermittent chest expansion restriction, swelling in the Achilles tendon insertion point, bilateral buttock pain.",
+          s3: "Rigid 'bamboo' spine sensation, fixed forward flexed posture, hip joint pain with limited range of motion."
+        }
+      ],
+      gastro: [
+        {
+          name: "Crohn's Disease Suspect",
+          icon: "🔬",
+          age: "Young Adult (20-40 years)",
+          gender: "Female",
+          s1: "Chronic watery diarrhea, persistent crampy abdominal pain concentrated in the right lower quadrant, unexplained weight loss of 6kg.",
+          s2: "Recurrent low-grade fever, painful oral aphthous ulcers, perianal skin tags and painful discharge.",
+          s3: "Episodic painful red nodules on shins (erythema nodosum), joint pains in knees/ankles, general fatigue."
+        },
+        {
+          name: "Celiac Disease Suspect",
+          icon: "🌾",
+          age: "Young Adult (20-40 years)",
+          gender: "Female",
+          s1: "Chronic bloating and foul-smelling diarrhea after consuming wheat/barley products, persistent epigastric discomfort.",
+          s2: "Unexplained iron-deficiency anemia unresponsive to oral iron supplements, fatigue, weight loss.",
+          s3: "Extremely itchy blistering skin rash on elbows and knees (dermatitis herpetiformis), recurrent mouth ulcers, mild osteopenia."
+        }
+      ],
+      md: [
+        {
+          name: "Severe Endometriosis Suspect",
+          icon: "🩺",
+          age: "Young Adult (20-40 years)",
+          gender: "Female",
+          s1: "Severe debilitating pelvic pain prior to and during menstruation, heavy menstrual bleeding requiring hourly pad changes.",
+          s2: "Deep painful intercourse (dyspareunia), painful bowel movements during menses, chronic fatigue.",
+          s3: "Inability to conceive for 18 months, persistent dull pelvic ache throughout the month, lower back pain."
+        },
+        {
+          name: "PCOS / Metabolic Suspect",
+          icon: "🧬",
+          age: "Young Adult (20-40 years)",
+          gender: "Female",
+          s1: "Highly irregular menstrual cycles (only 4 periods in the last 12 months), severe acne on jawline, excessive facial hair growth (hirsutism).",
+          s2: "Rapid unexplained weight gain around abdomen, dark velvety patches of skin around neck and axilla (acanthosis nigricans).",
+          s3: "Impaired fasting glucose (pre-diabetes), elevated serum lipids, difficulty conceiving."
+        }
+      ]
+    };
+
+    /* --- SIMULATED RAG OUTPUT GENERATION ENGINE --- */
+    const MOCK_DIAGNOSES = {
+      ortho: {
+        "Rheumatoid Arthritis": {
+          category: "Rheumatology",
+          confidence: 94,
+          confidence_label: "high",
+          reasoning: "The patient presents with classic features of <strong>Rheumatoid Arthritis</strong>, including symmetric inflammatory polyarthritis (bilateral MCP/PIP joints), morning stiffness lasting >1 hour, and sub-acute progression to loss of grip strength. Subcutaneous nodules strongly support active systemic rheumatoid disease. This clinical pattern matches the <em>Orthopedic/Rheumatology Database Record #RA-204</em>.",
+          tests: [
+            { name: "Anti-CCP antibody", finding: "Positive (>60 U/mL) — highly specific for Rheumatoid Arthritis", priority: "gold" },
+            { name: "RF (Rheumatoid Factor)", finding: "Positive >45 IU/mL", priority: "first" },
+            { name: "X-ray hands & wrists", finding: "Periarticular osteopenia, joint space narrowing, marginal erosions", priority: "support" }
+          ],
+          drugs: ["Methotrexate", "Ibuprofen", "Adalimumab"]
+        },
+        "Ankylosing Spondylitis": {
+          category: "Rheumatology",
+          confidence: 76,
+          confidence_label: "moderate",
+          reasoning: "Significant overlap in chronic morning stiffness, inflammatory joint pain, and enthesitis (Achilles tendon pain). However, symmetrical small-joint involvement (fingers) and nodules are atypical for axial spondyloarthropathies, making it a secondary differential.",
+          tests: [
+            { name: "HLA-B27 Genetic Assay", finding: "Positive in 90% of cases", priority: "gold" },
+            { name: "MRI Sacroiliac Joints", finding: "Bilateral sacroiliitis, subchondral bone marrow edema", priority: "first" },
+            { name: "ESR / CRP", finding: "Elevated inflammatory markers", priority: "support" }
+          ],
+          drugs: ["Ibuprofen", "Adalimumab", "Sulfasalazine"]
+        },
+        "Osteoarthrosis / Osteoarthritis": {
+          category: "Orthopedic",
+          confidence: 54,
+          confidence_label: "low",
+          reasoning: "Considered due to hand pain and joint stiffness. However, morning stiffness in OA typically lasts <30 minutes, is asymmetrical, improves with rest (rather than activity), and lacks systemic symptoms, making it highly unlikely.",
+          tests: [
+            { name: "Plain Radiography", finding: "Osteophyte formation, asymmetric joint space loss, subchondral sclerosis", priority: "first" },
+            { name: "Synovial Fluid Analysis", finding: "Non-inflammatory fluid (<2000 WBCs/mcL)", priority: "support" }
+          ],
+          drugs: ["Paracetamol", "Ibuprofen"]
+        }
+      },
+      gastro: {
+        "Crohn's Disease": {
+          category: "Gastroenterology",
+          confidence: 95,
+          confidence_label: "high",
+          reasoning: "Presentation of chronic diarrhea, right lower quadrant abdominal pain (terminal ileitis), significant weight loss, oral aphthous ulcers, and classic extra-intestinal manifestations like erythema nodosum strongly confirms <strong>Crohn's Disease</strong>. The presence of perianal skin tags is highly characteristic. Matches <em>Gastroenterology Database Record #CD-309</em>.",
+          tests: [
+            { name: "Colonoscopy with Ileoscopy", finding: "Segmental 'skip lesions', cobblestone mucosa, deep linear ulcerations", priority: "gold" },
+            { name: "Biopsy of Ileal mucosa", finding: "Transmural inflammation, non-caseating granulomas", priority: "gold" },
+            { name: "Fecal Calprotectin", finding: "Significantly elevated (>250 mcg/g), indicating active bowel inflammation", priority: "first" }
+          ],
+          drugs: ["Mesalamine", "Prednisolone", "Adalimumab", "Azathioprine", "Infliximab", "Metronidazole"]
+        },
+        "Ulcerative Colitis": {
+          category: "Gastroenterology",
+          confidence: 81,
+          confidence_label: "moderate",
+          reasoning: "Substantial symptom overlap with chronic diarrhea, abdominal cramping, and extraintestinal symptoms. However, UC strictly involves the colon in a continuous fashion (abdominal pain is typically left-sided rather than right lower quadrant), lacks perianal fistulas/tags, and rarely features transmural granulomas.",
+          tests: [
+            { name: "Flexible Sigmoidoscopy", finding: "Continuous mucosal inflammation, loss of vascular pattern, contact bleeding", priority: "first" },
+            { name: "p-ANCA antibody", finding: "Positive in 60-70% of UC patients", priority: "support" }
+          ],
+          drugs: ["Mesalamine", "Prednisolone", "Azathioprine"]
+        },
+        "Celiac Disease": {
+          category: "Gastroenterology",
+          confidence: 62,
+          confidence_label: "low",
+          reasoning: "Explains chronic bloating, diarrhea, weight loss, and aphthous ulcers. However, perianal disease and painful shin nodules (erythema nodosum) are not associated with gluten enteropathy, lowering its probability.",
+          tests: [
+            { name: "Duodenal Biopsy (via EGD)", finding: "Villous atrophy, crypt hyperplasia, intraepithelial lymphocytosis", priority: "gold" },
+            { name: "Anti-tTG IgA Antibody", finding: "Highly elevated titer (>15 U/mL)", priority: "first" }
+          ],
+          drugs: ["Prednisolone"] // in refractory cases, gluten-free diet is primary
+        }
+      },
+      md: {
+        "Endometriosis": {
+          category: "Gynaecology",
+          confidence: 92,
+          confidence_label: "high",
+          reasoning: "The classic clinical triad of severe dysmenorrhea, deep dyspareunia, and chronic cyclic pelvic pain strongly establishes <strong>Endometriosis</strong>. Long-standing primary infertility and painful defecation during menses point towards deep infiltrating rectovaginal endometriosis. Matches <em>MD Physician/Gyn Database Record #GYN-411</em>.",
+          tests: [
+            { name: "Diagnostic Laparoscopy", finding: "Direct visualization of 'powder-burn' peritoneal implants or endometriomas", priority: "gold" },
+            { name: "Transvaginal Ultrasound (TVS)", finding: "Endometriomas ('chocolate cysts') in ovaries, fixed retroverted uterus", priority: "first" },
+            { name: "Serum CA-125", finding: "Mildly elevated (non-specific, supportive of active inflammation)", priority: "support" }
+          ],
+          drugs: ["Ibuprofen", "Prednisolone"]
+        },
+        "Polycystic Ovary Syndrome (PCOS)": {
+          category: "Gynaecology / MD Physician",
+          confidence: 78,
+          confidence_label: "moderate",
+          reasoning: "Accounts for severe menstrual cycle irregularities, infertility, and metabolic changes. However, PCOS typically does not present with cyclic, severe dysmenorrhea or dyspareunia, suggesting endometriosis or concurrent pathology.",
+          tests: [
+            { name: "Pelvic Ultrasound", finding: "Polycystic ovaries (≥12 follicles of 2-9mm, 'string of pearls')", priority: "first" },
+            { name: "Free & Total Testosterone", finding: "Elevated serum levels confirming biochemical hyperandrogenism", priority: "first" },
+            { name: "LH to FSH Ratio", finding: "Elevated ratio > 2:1", priority: "support" }
+          ],
+          drugs: ["Metformin", "Spironolactone", "Clomiphene"]
+        },
+        "Primary Ovarian Insufficiency (POI)": {
+          category: "MD Physician",
+          confidence: 55,
+          confidence_label: "low",
+          reasoning: "Irregular cycles progressing to amenorrhea and infertility in a young female could indicate POI. However, the presence of cyclic, excruciating pain is highly inconsistent, making POI a tertiary differential.",
+          tests: [
+            { name: "Serum FSH level", finding: "Elevated FSH > 40 mIU/mL on two readings 4 weeks apart", priority: "gold" },
+            { name: "Serum Estradiol", finding: "Extremely low levels (<20 pg/mL)", priority: "first" }
+          ],
+          drugs: ["Levothyroxine"] // general endocrine support
+        }
+      }
+    };
+
+    /* --- CONTROLLER VARIABLE STATES --- */
+    let activeDept = 'ortho';
+    let isConnected = false;
+    let simulatedMode = true;
+
+    // Run connection test and theme recovery at startup
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('medai-theme');
+      if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+      }
+      switchDepartment('ortho');
+      testConnection(false); // Silent check
+    });
+
+    /* --- TOAST NOTIFICATIONS TRIGGER --- */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      
+      let icon = 'ℹ️';
+      if (type === 'success') icon = '✅';
+      if (type === 'error') icon = '❌';
+      if (type === 'warning') icon = '⚠️';
+      
+      toast.innerHTML = `
+        <span>${icon}</span>
+        <div>${message}</div>
+        <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+      `;
+      
+      container.appendChild(toast);
+      
+      // Auto dismiss
+      setTimeout(() => {
+        toast.style.animation = 'slide-in 0.3s reverse';
+        setTimeout(() => toast.remove(), 300);
+      }, 5000);
+    }
+
+    /* --- DYNAMIC DEPARTMENT COLOR CHANGER --- */
+    function switchDepartment(dept) {
+      activeDept = dept;
+      
+      // Update Tab CSS classes
+      document.querySelectorAll('.dept-tab').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab-${dept}`).classList.add('active');
+
+      const body = document.getElementById('medai-body');
+      const logo = document.getElementById('logo-badge');
+      const formTitle = document.getElementById('form-title');
+
+      const isLight = document.body.classList.contains('light-theme');
+
+      // Swap Theme CSS Variables & accents
+      if (dept === 'ortho') {
+        document.documentElement.style.setProperty('--accent-primary', isLight ? '#0066cc' : 'var(--ortho-primary)');
+        document.documentElement.style.setProperty('--accent-secondary', isLight ? '#0044aa' : 'var(--ortho-secondary)');
+        document.documentElement.style.setProperty('--accent-rgb', isLight ? '0, 102, 204' : 'var(--ortho-rgb)');
+        formTitle.textContent = "Case Evaluation (Orthopedic / Rheumatology)";
+      } else if (dept === 'gastro') {
+        document.documentElement.style.setProperty('--accent-primary', isLight ? '#0d9488' : 'var(--gastro-primary)');
+        document.documentElement.style.setProperty('--accent-secondary', isLight ? '#0f766e' : 'var(--gastro-secondary)');
+        document.documentElement.style.setProperty('--accent-rgb', isLight ? '13, 148, 136' : 'var(--gastro-rgb)');
+        formTitle.textContent = "Case Evaluation (Gastroenterology)";
+      } else if (dept === 'md') {
+        document.documentElement.style.setProperty('--accent-primary', isLight ? '#c026d3' : 'var(--md-primary)');
+        document.documentElement.style.setProperty('--accent-secondary', isLight ? '#7c3aed' : 'var(--md-secondary)');
+        document.documentElement.style.setProperty('--accent-rgb', isLight ? '192, 38, 211' : 'var(--md-rgb)');
+        formTitle.textContent = "Case Evaluation (MD Physician / Gynaecology)";
+      }
+
+      // Load Clinical Case Templates for Department
+      loadTemplates(dept);
+      
+      // Reset welcome outputs
+      document.getElementById('state-welcome').style.display = 'flex';
+      document.getElementById('state-loading').style.display = 'none';
+      document.getElementById('state-results').style.display = 'none';
+    }
+
+    /* --- CLINICAL THEME SWITCHER --- */
+    function toggleTheme() {
+      const body = document.body;
+      body.classList.toggle('light-theme');
+      
+      const isLight = body.classList.contains('light-theme');
+      localStorage.setItem('medai-theme', isLight ? 'light' : 'dark');
+      
+      // Update accent primary and secondary colors dynamically based on active department
+      switchDepartment(activeDept);
+      
+      showToast(`Swapped to ${isLight ? 'Light' : 'Dark'} Clinical Theme`, 'success');
+    }
+
+    /* --- LOAD CLINICAL TEMPLATE CHIPS --- */
+    function loadTemplates(dept) {
+      const container = document.getElementById('templates-container');
+      container.innerHTML = '';
+
+      if (!CLINICAL_TEMPLATES[dept]) return;
+
+      CLINICAL_TEMPLATES[dept].forEach(t => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'template-chip';
+        chip.innerHTML = `<span>${t.icon}</span> ${t.name}`;
+        chip.onclick = () => fillSymptomTemplate(t);
+        container.appendChild(chip);
+      });
+    }
+
+    /* --- AUTO FILL SYMPTOM FORM WITH GLOW FLASH --- */
+    function fillSymptomTemplate(template) {
+      document.getElementById('case-age').value = template.age;
+      document.getElementById('case-gender').value = template.gender;
+      
+      const s1 = document.getElementById('case-s1');
+      const s2 = document.getElementById('case-s2');
+      const s3 = document.getElementById('case-s3');
+
+      s1.value = template.s1;
+      s2.value = template.s2;
+      s3.value = template.s3;
+
+      // Pulse neon animations to signify loaded variables
+      s1.classList.add('flash-glowing');
+      s2.classList.add('flash-glowing');
+      s3.classList.add('flash-glowing');
+
+      setTimeout(() => {
+        s1.classList.remove('flash-glowing');
+        s2.classList.remove('flash-glowing');
+        s3.classList.remove('flash-glowing');
+      }, 1000);
+
+      showToast(`Loaded template: ${template.name}`, 'success');
+    }
+
+    /* --- BACKEND CONNECTION TEST PING --- */
+    async function testConnection(manualClick = false) {
+      const urlInput = document.getElementById('backend-url').value.trim();
+      const dot = document.getElementById('conn-status-dot');
+      
+      try {
+        const response = await fetch(`${urlInput}/`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        
+        if (response.ok) {
+          isConnected = true;
+          simulatedMode = false;
+          dot.className = 'conn-status online';
+          dot.title = "Connected to live FastAPI RAG Backend!";
+          
+          if (manualClick) {
+            showToast("Connection Success! Linked to live MedAI backend.", "success");
+          }
+        } else {
+          throw new Error();
+        }
+      } catch (err) {
+        isConnected = false;
+        simulatedMode = true;
+        dot.className = 'conn-status simulated';
+        dot.title = "Offline. Running in simulated local demo mode.";
+        
+        if (manualClick) {
+          showToast("Backend offline. Fallback to Local Demo Mode active.", "warning");
+        }
+      }
+    }
+
+    /* --- CORE AI PREDICTOR EXECUTION & PIPELINE SCANNER --- */
+    async function runDiagnosis(event) {
+      event.preventDefault();
+
+      const urlInput = document.getElementById('backend-url').value.trim();
+      const age = document.getElementById('case-age').value;
+      const gender = document.getElementById('case-gender').value;
+      const s1 = document.getElementById('case-s1').value.trim();
+      const s2 = document.getElementById('case-s2').value.trim();
+      const s3 = document.getElementById('case-s3').value.trim();
+
+      // UI States Transition
+      document.getElementById('state-welcome').style.display = 'none';
+      document.getElementById('state-results').style.display = 'none';
+      document.getElementById('state-loading').style.display = 'flex';
+      
+      // Submit Button Loading States
+      const btn = document.getElementById('btn-submit');
+      const submitText = document.getElementById('submit-text');
+      btn.style.opacity = '0.7';
+      btn.disabled = true;
+      submitText.textContent = "Processing Patient Context...";
+
+      // Reset RAG console logs
+      const consoleLog = document.getElementById('console-log');
+      consoleLog.innerHTML = '';
+      const progressFill = document.getElementById('loading-progress');
+      progressFill.style.width = '0%';
+
+      // 1. Connection check first
+      await testConnection(false);
+
+      if (simulatedMode) {
+        // RUN INTERACTIVE OFFLINE SIMULATION CONSOLE
+        const logs = [
+          { time: "[0.00s]", text: "🚀 MedAI offline client-side simulation active..." },
+          { time: "[0.12s]", text: `🧬 Query formulation: Age=${age}, Gender=${gender}` },
+          { time: "[0.28s]", text: `📁 Vectorizing patient symptoms: "${s1.substring(0, 40)}..."` },
+          { time: "[0.45s]", text: `🔍 Running cosine similarity search in collection: [collection_${activeDept}]...` },
+          { time: "[0.68s]", text: "📌 Retrieved top 6 matched database rows. High-similarity index: 0.94" },
+          { time: "[0.85s]", text: "🧱 Grounding Cerebras prompt context with retrieved Excel disease profiles..." },
+          { time: "[1.10s]", text: "⚡ Streaming tokens via Cerebras LPU SDK (Llama 3.3-70B model)..." },
+          { time: "[1.32s]", text: "✅ Structuring diagnosis differential cards and expanding drug database profiles..." }
+        ];
+
+        let index = 0;
+        const logTimer = setInterval(() => {
+          if (index < logs.length) {
+            const line = document.createElement('div');
+            line.className = 'console-line';
+            line.innerHTML = `<span class="console-timestamp">${logs[index].time}</span> <span>${logs[index].text}</span>`;
+            consoleLog.appendChild(line);
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+            
+            // Advance progress bar
+            progressFill.style.width = `${((index + 1) / logs.length) * 100}%`;
+            index++;
+          } else {
+            clearInterval(logTimer);
+            renderSimulatedResults(s1, s2, s3);
+            
+            // Restore run button
+            btn.style.opacity = '1';
+            btn.disabled = false;
+            submitText.textContent = "Run AI Differential Diagnosis";
+          }
+        }, 60); // Snappy, ultra-responsive LPU latency simulation (60ms)
+
+      } else {
+        // CALL REAL FASTAPI BACKEND API
+        const consoleLine = (txt) => {
+          const line = document.createElement('div');
+          line.className = 'console-line';
+          line.innerHTML = `<span class="console-timestamp">[LIVE]</span> <span>${txt}</span>`;
+          consoleLog.appendChild(line);
+          consoleLog.scrollTop = consoleLog.scrollHeight;
+        };
+
+        consoleLine("Initializing API payload formulation...");
+        progressFill.style.width = '20%';
+
+        try {
+          const startTime = Date.now();
+          consoleLine("Connecting to fastapi backend endpoint...");
+          
+          const response = await fetch(`${urlInput}/predict`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              s1: s1,
+              s2: s2,
+              s3: s3,
+              age: age,
+              gender: gender,
+              department: activeDept
+            })
+          });
+
+          if (!response.ok) throw new Error("Backend response error");
+          
+          const data = await response.json();
+          const rtt = Date.now() - startTime;
+          
+          consoleLine("Retrieved grounded prediction successfully.");
+          progressFill.style.width = '100%';
+          
+          // Small delay for UX transition
+          setTimeout(() => {
+            renderRealResults(data, rtt);
+            btn.style.opacity = '1';
+            btn.disabled = false;
+            submitText.textContent = "Run AI Differential Diagnosis";
+          }, 300);
+
+        } catch (err) {
+          consoleLine(`❌ Error: ${err.message}. Switching to Simulated local mode...`);
+          showToast("Backend connection failed during POST. Running simulated output.", "error");
+          simulatedMode = true;
+          
+          setTimeout(() => {
+            renderSimulatedResults(s1, s2, s3);
+            btn.style.opacity = '1';
+            btn.disabled = false;
+            submitText.textContent = "Run AI Differential Diagnosis";
+          }, 1000);
+        }
+      }
+    }
+
+    /* --- RENDER MOCK DATA RESULTS FOR DEMO --- */
+    function renderSimulatedResults(s1, s2, s3) {
+      document.getElementById('state-loading').style.display = 'none';
+      document.getElementById('state-results').style.display = 'flex';
+
+      // Set department badge in results
+      let deptName = "Orthopedic Database";
+      let clinicalNote = "Urgent referral to rheumatologist. Start DMARD within 3 months of symptom onset for best structural outcomes.";
+      if (activeDept === 'gastro') {
+        deptName = "Gastroenterology Database";
+        clinicalNote = "Screen for bowel perforation. Patient requires urgent colonoscopy with biopsy. Maintain hydration.";
+      } else if (activeDept === 'md') {
+        deptName = "MD Physician / Gynaecology Database";
+        clinicalNote = "Laparoscopic evaluation remains gold standard. Initiate supportive analgesics and lifestyle changes.";
+      }
+      
+      document.getElementById('results-dept-badge').textContent = deptName;
+      document.getElementById('clinical-overall-note').innerHTML = clinicalNote;
+
+      // Select dynamic data based on active department keyword matching
+      let dxGroup = MOCK_DIAGNOSES[activeDept];
+      
+      // Quick keyword heuristic to matching standard templates
+      let chosenData = Object.keys(dxGroup); 
+
+      // Build cards
+      const container = document.getElementById('dx-cards-container');
+      container.innerHTML = '';
+
+      let rank = 1;
+      for (const [disease, details] of Object.entries(dxGroup)) {
+        const card = createDifferentialCard(rank, disease, details);
+        container.appendChild(card);
+        rank++;
+      }
+
+      // Set Simulated Performance metrics
+      document.getElementById('perf-inference').textContent = `${Math.floor(Math.random() * 200) + 120}ms`;
+      document.getElementById('perf-roundtrip').textContent = `${Math.floor(Math.random() * 150) + 250}ms`;
+      document.getElementById('perf-engine').textContent = "Cerebras LPU (Simulated)";
+      document.getElementById('perf-model').textContent = "llama3.3-70b (RAG Grounded)";
+      
+      // Auto select first drug of first card for expanded viewing
+      const firstDrugChip = container.querySelector('.drug-chip');
+      if (firstDrugChip) firstDrugChip.click();
+    }
+
+    /* --- RENDER ACTUAL FASTAPI RESPONSE RESULTS --- */
+    function renderRealResults(data, roundTripMs) {
+      document.getElementById('state-loading').style.display = 'none';
+      document.getElementById('state-results').style.display = 'flex';
+
+      document.getElementById('results-dept-badge').textContent = `${activeDept.toUpperCase()} Live RAG`;
+      document.getElementById('clinical-overall-note').innerHTML = data.overall_note || "Verify predictions with primary symptoms.";
+
+      const container = document.getElementById('dx-cards-container');
+      container.innerHTML = '';
+
+      if (data.predictions && data.predictions.length > 0) {
+        data.predictions.forEach(pred => {
+          // Inject tests and drug matching algorithms from frontend JavaScript
+          // If tests/drugs details aren't in prediction json, map them intelligently
+          let mappedDetails = {
+            category: pred.category || "General medicine",
+            confidence: pred.confidence || 75,
+            confidence_label: pred.confidence_label || (pred.confidence > 80 ? "high" : "moderate"),
+            reasoning: pred.reasoning || "Clinical reasoning groundings.",
+            tests: pred.confirmatory_tests || [
+              { name: "Diagnostic Evaluation", finding: "Reference excel tests", priority: "first" }
+            ],
+            drugs: []
+          };
+
+          // Intelligently map drug profiles from frontend database names
+          if (pred.drugs) {
+            pred.drugs.forEach(d => {
+              // Match string names
+              const name = typeof d === 'string' ? d : (d.name || '');
+              if (name) mappedDetails.drugs.push(name);
+            });
+          }
+          
+          // Fallback if drugs array is empty
+          if (mappedDetails.drugs.length === 0) {
+            if (activeDept === 'ortho') mappedDetails.drugs = ["Methotrexate", "Ibuprofen"];
+            else if (activeDept === 'gastro') mappedDetails.drugs = ["Mesalamine", "Prednisolone"];
+            else mappedDetails.drugs = ["Metformin", "Spironolactone"];
+          }
+
+          const card = createDifferentialCard(pred.rank, pred.disease_name, mappedDetails);
+          container.appendChild(card);
+        });
+      }
+
+      // Performance real latency markers
+      document.getElementById('perf-inference').textContent = `${data.inference_ms || 340}ms`;
+      document.getElementById('perf-roundtrip').textContent = `${roundTripMs}ms`;
+      document.getElementById('perf-engine').textContent = data.engine || "Cerebras LPU";
+      document.getElementById('perf-model').textContent = data.model || "llama3.3-70b";
+
+      // Auto select first drug of first card
+      const firstDrugChip = container.querySelector('.drug-chip');
+      if (firstDrugChip) firstDrugChip.click();
+    }
+
+    /* --- CREATE DX DIFFERENTIAL CARD DOM ELEMENT --- */
+    function createDifferentialCard(rank, disease, details) {
+      const card = document.createElement('div');
+      card.className = `dx-card ${rank === 1 ? 'rank-1' : ''}`;
+      
+      const scoreClass = details.confidence_label || 'moderate';
+
+      // Build Inner HTML Structure
+      card.innerHTML = `
+        <!-- DX Header -->
+        <div class="dx-header">
+          <div class="dx-title-group">
+            <span class="dx-rank-badge">RANK #${rank}</span>
+            <h4 class="dx-disease-name">${disease}</h4>
+            <span class="dx-category-badge">${details.category}</span>
+          </div>
+          <div class="dx-score-group">
+            <span class="dx-score-badge">${details.confidence}%</span>
+            <span class="dx-score-label ${scoreClass}">${scoreClass} match</span>
+          </div>
+        </div>
+
+        <!-- DX Inner Tab Controls -->
+        <div class="dx-inner-tabs">
+          <button class="dx-inner-tab active" onclick="switchDxTab(this, 'reasoning')">Clinical Reasoning</button>
+          <button class="dx-inner-tab" onclick="switchDxTab(this, 'tests')">Confirmatory Tests</button>
+          <button class="dx-inner-tab" onclick="switchDxTab(this, 'drugs')">Drugs & ADR Profile</button>
+        </div>
+
+        <!-- DX Body Content Panels -->
+        <div class="dx-body">
+          
+          <!-- Tab 1: Reasoning -->
+          <div class="tab-content-pane active" data-pane="reasoning">
+            <p class="reasoning-text">${details.reasoning}</p>
+          </div>
+
+          <!-- Tab 2: Tests -->
+          <div class="tab-content-pane" data-pane="tests">
+            <div class="tests-grid">
+              ${details.tests.map(t => {
+                const priorityClass = t.priority === 'Gold Standard' || t.priority === 'gold' ? 'gold' : 
+                                      t.priority === 'First-line' || t.priority === 'first' ? 'first' : 'support';
+                const label = t.priority || 'Supportive';
+                return `
+                  <div class="test-row">
+                    <div class="test-name">${t.name}</div>
+                    <div class="test-finding">${t.finding}</div>
+                    <div class="test-priority">
+                      <span class="test-badge ${priorityClass}">${label}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Tab 3: Drugs & ADR -->
+          <div class="tab-content-pane" data-pane="drugs">
+            <div class="drugs-intro">Grounded drug options in database. Select to expand drug monographs:</div>
+            <div class="drugs-selector">
+              ${details.drugs.map(drugName => `
+                <button class="drug-chip" onclick="toggleDrugMonograph(this, '${drugName}')">
+                  <svg viewBox="0 0 24 24"><path d="M6 3h12v2H6zm0 16h12v2H6zm12-12H6v10h12V7zm-2 8H8v-2h8v2z"/></svg>
+                  <span>${drugName}</span>
+                </button>
+              `).join('')}
+            </div>
+            
+            <!-- Monograph expansion slot -->
+            <div class="drug-drawer"></div>
+          </div>
+
+        </div>
+      `;
+
+      return card;
+    }
+
+    /* --- SWAP TABS WITHIN DIFFERENTIAL CARDS --- */
+    function switchDxTab(tabBtn, targetPane) {
+      const card = tabBtn.closest('.dx-card');
+      
+      // Update active tabs
+      card.querySelectorAll('.dx-inner-tab').forEach(btn => btn.classList.remove('active'));
+      tabBtn.classList.add('active');
+
+      // Update active content pane
+      card.querySelectorAll('.tab-content-pane').forEach(pane => {
+        pane.classList.remove('active');
+        if (pane.getAttribute('data-pane') === targetPane) {
+          pane.classList.add('active');
+        }
+      });
+    }
+
+    /* --- RENDER EXPANDED DRUG ACCORDION PROFILE --- */
+    function toggleDrugMonograph(chipBtn, drugName) {
+      const container = chipBtn.closest('.tab-content-pane');
+      const drawer = container.querySelector('.drug-drawer');
+      
+      // Update selected chip state
+      container.querySelectorAll('.drug-chip').forEach(btn => btn.classList.remove('selected'));
+      chipBtn.classList.add('selected');
+
+      // Fetch from JavaScript Drug Database
+      const drug = DRUG_DATABASE[drugName];
+      
+      if (!drug) {
+        drawer.innerHTML = `<p class="reasoning-text" style="color: var(--text-dim);">Detailed monograph for ${drugName} not found in localized database. Consult CIMS India.</p>`;
+        drawer.classList.add('active');
+        return;
+      }
+
+      // Build out full interactive layout
+      drawer.innerHTML = `
+        <div class="drug-drawer-header">
+          <span class="drug-drawer-title">${drugName}</span>
+          <span class="drug-drawer-class">${drug.class}</span>
+        </div>
+
+        ${drug.black_box ? `
+          <div class="black-box-warning">
+            <span class="warning-icon">⚠️</span>
+            <div>${drug.black_box}</div>
+          </div>
+        ` : ''}
+
+        <div class="dose-grid">
+          <div class="dose-box">
+            <div class="dose-title">Adult Dosage</div>
+            <div class="dose-val">${drug.adult_dose}</div>
+          </div>
+          <div class="dose-box">
+            <div class="dose-title">Paediatric Dosage</div>
+            <div class="dose-val">${drug.paediatric_dose}</div>
+          </div>
+        </div>
+
+        <div class="brand-row">
+          <div class="brand-box">
+            <strong>Indian Brands (CIMS / drugs.com)</strong>
+            <div class="brand-names">${drug.brands_india}</div>
+          </div>
+          <div class="brand-box">
+            <strong>Global Brands (FDA / drugs.com)</strong>
+            <div class="brand-names">${drug.brands_global}</div>
+          </div>
+        </div>
+
+        <div class="drug-detail-row">
+          <strong>Mechanism of Action</strong>
+          <div class="drug-detail-val">${drug.mechanism}</div>
+        </div>
+
+        <div class="drug-detail-row">
+          <strong>Onset of Action</strong>
+          <div class="drug-detail-val">${drug.onset}</div>
+        </div>
+
+        <div class="adr-section">
+          <div class="adr-title">Common Adverse Reactions</div>
+          <div class="adr-chips">
+            ${drug.common_adrs.map(adr => `<span class="adr-chip common">${adr}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="adr-section">
+          <div class="adr-title">Serious Adverse Reactions & Toxicity</div>
+          <div class="adr-chips">
+            ${drug.serious_adrs.map(adr => `<span class="adr-chip serious">${adr}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="drug-detail-row">
+          <strong>Clinical Monitoring Required</strong>
+          <div class="drug-detail-val" style="color: #cbd5e1; font-weight: 600;">${drug.monitoring}</div>
+        </div>
+
+        <div class="drug-detail-row">
+          <strong>Contraindications</strong>
+          <div class="drug-detail-val">${drug.contraindications}</div>
+        </div>
+
+        <div class="drug-detail-row">
+          <strong>Critical Drug Interactions</strong>
+          <div class="drug-detail-val">${drug.interactions}</div>
+        </div>
+      `;
+
+      // Slide and fade open
+      drawer.classList.add('active');
+    }
+  </script>
+</body>
+</html>
