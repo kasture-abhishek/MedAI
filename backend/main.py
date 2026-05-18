@@ -8,12 +8,17 @@ Endpoints:
   POST /predict       → RAG differential diagnosis
   GET  /diseases/{dept} → list all diseases for a department
 """
+import sys
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
+
+# Add backend directory to Python path for imports
+BACKEND_DIR = Path(__file__).parent
+sys.path.insert(0, str(BACKEND_DIR))
 
 import database
 import rag_engine
