@@ -138,32 +138,32 @@ def _load_gyneco():
     tests_map: Dict[str, str] = {}
     drugs_map: Dict[str, str] = {}
     for row in ws_td.iter_rows(min_row=3, values_only=True):
-        if row[1]:
+        if len(row) > 1 and row[1]:
             name = _safe(row[1])
-            tests_map[name] = _safe(row[3])
-            drugs_map[name] = _safe(row[4])
+            tests_map[name] = _safe(row[3]) if len(row) > 3 else ""
+            drugs_map[name] = _safe(row[4]) if len(row) > 4 else ""
 
     # Age from Quick Summary sheet
     ws_qs = wb["Quick Summary"]
     age_map: Dict[str, str] = {}
     for row in ws_qs.iter_rows(min_row=3, values_only=True):
-        if row[1]:
-            age_map[_safe(row[1])] = _safe(row[3])
+        if len(row) > 1 and row[1]:
+            age_map[_safe(row[1])] = _safe(row[3]) if len(row) > 3 else ""
 
     # Symptoms by Line — row[0]=sno, row[1]=name, row[2]=cat, row[3]=s1, row[4]=s2, row[5]=s3
     ws = wb["Symptoms by Line"]
     records = []
     for row in ws.iter_rows(min_row=3, values_only=True):
-        if not row[1]:
+        if len(row) <= 1 or not row[1]:
             continue
         name = _safe(row[1])
         records.append(DiseaseRecord(
             disease_name=name,
-            category=_safe(row[2]),
+            category=_safe(row[2]) if len(row) > 2 else "",
             age_group=age_map.get(name, ""),
-            s1=_safe(row[3]),
-            s2=_safe(row[4]),
-            s3=_safe(row[5]),
+            s1=_safe(row[3]) if len(row) > 3 else "",
+            s2=_safe(row[4]) if len(row) > 4 else "",
+            s3=_safe(row[5]) if len(row) > 5 else "",
             confirmatory_tests=tests_map.get(name, ""),
             drugs=drugs_map.get(name, ""),
             dept="md",
